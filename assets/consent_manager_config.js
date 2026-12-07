@@ -47,7 +47,19 @@ function initConsentManagerConfigPage() {
     }
 
     window.setTimeout(function () {
-        window.location.href = redirectUrl;
+        try {
+            var parsedRedirectUrl = new URL(redirectUrl, window.location.origin);
+            var isHttpProtocol = parsedRedirectUrl.protocol === 'http:' || parsedRedirectUrl.protocol === 'https:';
+            var isSameOrigin = parsedRedirectUrl.origin === window.location.origin;
+
+            if (!isHttpProtocol || !isSameOrigin) {
+                return;
+            }
+
+            window.location.href = parsedRedirectUrl.href;
+        } catch (e) {
+            return;
+        }
     }, Number.isNaN(redirectDelay) ? 2000 : redirectDelay);
 }
 
