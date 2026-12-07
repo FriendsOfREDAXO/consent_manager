@@ -13,6 +13,6 @@
     "check:minify": "npm run minify && git diff --exit-code -- assets/consent_manager_frontend.min.js"
   },
   "devDependencies": {
-    "terser": "^5.37.0"
+    "terser": "^5.51.3"
   }
 }
