@@ -25,6 +25,7 @@ Danke an @alexwenz (#520) und an @oioix für die genauen Fehlerberichte und Korr
 ### Intern
 
 - Verweise auf die entfernte `consent_manager_polyfills.js` entfernt (#523).
+- Versehentlich eingecheckte, kompilierte Themes aus einem `project`-AddOn (`themes/project_*.css`) entfernt; solche Dateien werden pro Installation bei Bedarf neu erzeugt und sind jetzt in `.gitignore`.
 
 ## Version 5.9.4 - 2026-11-19
 
