@@ -1,5 +1,7 @@
 # Consent Manager für REDAXO CMS
 
+> **Projektleitung (Lead) gesucht:** Für consent_manager suchen wir eine neue Projektleitung, die das AddOn weiterentwickelt, Issues und Pull Requests betreut und Releases verantwortet. Interesse? Bitte in [#530](https://github.com/FriendsOfREDAXO/consent_manager/issues/530) oder im REDAXO-Slack (`#consent-manager`) melden.
+
 ![Logo](https://github.com/FriendsOfREDAXO/consent_manager/blob/assets/consent_manager-logo2.png?raw=true)
 
 ## Überblick
@@ -25,6 +27,18 @@ Der Consent Manager bietet eine DSGVO-konforme Lösung für die Einholung und Ve
 ## Rechtlicher Hinweis
 
 Die mitgelieferten Texte und Cookie-Definitionen sind Beispiele ohne Gewähr. Betreiber sind selbst verantwortlich für die rechtskonforme Integration und sollten Inhalte rechtlich prüfen lassen.
+
+### Stand der rechtlichen Anforderungen
+
+Ein Abgleich mit der DSK-Orientierungshilfe Digitale Dienste (11/2024), den EDSA-Vorgaben und dem AddOn [consent_kit](https://github.com/FriendsOfREDAXO/consent_kit) steht in [#530](https://github.com/FriendsOfREDAXO/consent_manager/issues/530) – mit Vergleichstabelle und den noch offenen Punkten:
+
+- Drittland-Angabe je Dienst (z. B. USA) und Hinweise auf der ersten Ebene
+- Protokoll ohne IP-Adresse und mit automatischer Aufbewahrungsfrist
+- Warnung bei Tracking-Diensten in Pflichtgruppen („Notwendig“)
+- optionale schwebende Schaltfläche zum Widerruf
+- Browser-Signal GPC (Global Privacy Control)
+
+**Einige dieser Punkte würden das bisherige Verhalten ändern** und sind deshalb noch nicht umgesetzt: Eine automatische Aufbewahrungsfrist löscht ältere Protokolleinträge, ein Protokoll ohne IP liefert diesen Wert nicht mehr, GPC blendet die Box für Besucher mit dem Signal aus, und überschriebene Box-Fragmente zeigen neue Angaben (Drittland) erst nach Anpassung. Solche Änderungen kommen nur als Einstellung oder mit deutlichem Hinweis im [CHANGELOG](CHANGELOG.md). Beiträge sind willkommen – siehe [Pull Requests vorbereiten](#entwicklung-pull-requests-vorbereiten).
 
 ## Dokumentation
 

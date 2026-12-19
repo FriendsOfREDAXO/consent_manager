@@ -42,7 +42,6 @@ Diese Liste basiert auf der Git-History (`git shortlog -sne --all`, Stand: 2026-
 - Sven
 - Thomas Blum
 - Thomas Rolinger
-- Thomas Skerbis
 - tobias
 - Tobias Krais
 - tyrant88

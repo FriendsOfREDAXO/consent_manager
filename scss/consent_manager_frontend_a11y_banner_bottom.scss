@@ -1,5 +1,5 @@
 /*
-Theme: {"name": "Accessibility Banner (Bottom)", "description": "WCAG 2.1 AA konformes Banner-Theme, fixiert am unteren Bildschirmrand mit voller Breite", "type": "light", "style": "Banner unten, Accessibility-optimiert", "autor": "@skerbis"}
+Theme: {"name": "Accessibility Banner (Bottom)", "description": "WCAG 2.1 AA konformes Banner-Theme, fixiert am unteren Bildschirmrand mit voller Breite", "type": "light", "style": "Banner unten, Accessibility-optimiert", "autor": "@FriendsOfREDAXO"}
 */
 
 /**
@@ -241,9 +241,11 @@ div.consent_manager-show-details {
     }
 }
 
-/* Action buttons */
+/* Action buttons – Ablehnen und Akzeptieren gleich gewichtet (DSK OH Digitale Dienste Rn. 134 ff.),
+   ohne farbige Hervorhebung von „Alle akzeptieren“; weiße Schrift auf $button-accept-bg erreichte keinen Kontrast von 4,5:1 */
 button.consent_manager-save-selection,
-button.consent_manager-accept-none {
+button.consent_manager-accept-none,
+button.consent_manager-accept-all {
     transition: 0.2s ease all;
     background: $button-secondary-bg;
     border: 2px solid $button-secondary-border;
@@ -259,36 +261,15 @@ button.consent_manager-accept-none {
     white-space: nowrap;
 }
 
-button.consent_manager-accept-all {
-    transition: 0.2s ease all;
-    background: $button-accept-bg;
-    border: 2px solid $button-accept-bg;
-    color: #ffffff;
-    padding: 8px 16px;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
-    min-height: 40px;
-    cursor: pointer;
-    line-height: 1.4;
-    white-space: nowrap;
-}
-
 button.consent_manager-save-selection:hover,
 button.consent_manager-save-selection:focus,
 button.consent_manager-accept-none:hover,
-button.consent_manager-accept-none:focus {
+button.consent_manager-accept-none:focus,
+button.consent_manager-accept-all:hover,
+button.consent_manager-accept-all:focus {
     background: $text-color;
     color: $banner-background;
     border-color: $text-color;
-}
-
-button.consent_manager-accept-all:hover,
-button.consent_manager-accept-all:focus {
-    background: $button-accept-hover;
-    border-color: $button-accept-hover;
-    box-shadow: 0 2px 8px rgba(59, 181, 148, 0.4);
 }
 
 /* Site links */

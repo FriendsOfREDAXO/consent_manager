@@ -93,6 +93,23 @@ class Utility
      * @api
      * @return array{sameSite: string, secure: bool}
      */
+    /** Lebensdauer des Einwilligungs-Cookies in Tagen (Einstellung „Lebensdauer“, Standard 365, höchstens 400). */
+    public static function lifespan(): int
+    {
+        $days = (int) rex_addon::get('consent_manager')->getConfig('lifespan', 365);
+        return $days > 0 ? min($days, 400) : 365;
+    }
+
+    /**
+     * Lebensdauer einer reinen Ablehnung (nur notwendige Dienste) in Tagen – so lange wird nicht erneut gefragt.
+     * Standard 180 (bis 5.9: fest 14), höchstens die normale Lebensdauer.
+     */
+    public static function rejectLifespan(): int
+    {
+        $days = (int) rex_addon::get('consent_manager')->getConfig('lifespan_reject', 180);
+        return min($days > 0 ? $days : 180, self::lifespan());
+    }
+
     public static function cookieAttributes(): array
     {
         $addon = rex_addon::get('consent_manager');

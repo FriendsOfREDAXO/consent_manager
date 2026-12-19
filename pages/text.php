@@ -26,6 +26,13 @@ if ('add' === $func && $clang_id !== $startClangId) {
     rex_response::sendRedirect(rex_url::backendPage('consent_manager/text/clang' . $startClangId, ['func' => 'add', 'uid_primary_only' => 1], false));
 }
 
+// „Alle auswählen“ erteilt die Einwilligung sofort – auf eine klare Beschriftung hinweisen
+$selectAllSql = rex_sql::factory();
+$selectAllSql->setQuery('SELECT COUNT(*) AS cnt FROM ' . $table . " WHERE uid = 'button_select_all' AND (`text` LIKE '%auswähl%' OR `text` LIKE '%select%' OR `text` LIKE '%välj%')");
+if ((int) $selectAllSql->getValue('cnt') > 0) {
+    $msg .= rex_view::warning(rex_i18n::rawMsg('consent_manager_text_select_all_notice'));
+}
+
 if (1 === rex_request::request('uid_primary_only', 'int', 0)) {
     $msg .= rex_view::warning(rex_i18n::msg('consent_manager_uid_primary_only_notice'));
 }

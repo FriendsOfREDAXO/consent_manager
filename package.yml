@@ -62,6 +62,7 @@ default_config:
   skip_consent: ''
   cookie_name: 'consentmanager'
   lifespan: 365
+  lifespan_reject: 180
   theme: false
   first_run_completed: false
 

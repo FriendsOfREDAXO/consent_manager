@@ -55,6 +55,13 @@ $field->setLabel(rex_i18n::msg('consent_manager_config_lifespan_label'));
 $field->setAttribute('type', 'number');
 $field->setNotice(rex_i18n::msg('consent_manager_config_lifespan_notice'));
 
+// Lebensdauer einer Ablehnung
+$field = $form->addTextField('lifespan_reject');
+$field->setLabel(rex_i18n::msg('consent_manager_config_lifespan_reject_label'));
+$field->setAttribute('type', 'number');
+$field->setAttribute('min', '1');
+$field->setNotice(rex_i18n::msg('consent_manager_config_lifespan_reject_notice'));
+
 // Cookie SameSite
 $field = $form->addSelectField('cookie_samesite');
 $field->setLabel(rex_i18n::msg('consent_manager_config_cookie_samesite_label'));

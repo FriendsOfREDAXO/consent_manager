@@ -179,6 +179,12 @@ $sql->setQuery('UPDATE ' . rex::getTable('consent_manager_text') . ' SET `text` 
 $sql->setQuery('UPDATE ' . rex::getTable('consent_manager_text') . ' SET `text` = ? WHERE `uid` = ? AND `text` = ?', ['Details', 'toggle_details', 'Show/hide details']);
 $sql->setQuery('UPDATE ' . rex::getTable('consent_manager_text') . ' SET `text` = ? WHERE `uid` = ? AND `text` = ?', ['Detaljer', 'toggle_details', 'Visa/dölj detaljer']);
 
+// „Alle auswählen“ erteilt die Einwilligung sofort – unveränderte Standardtexte auf „Alle akzeptieren“ umstellen
+// (eigene Texte bleiben unverändert; DSK OH Digitale Dienste Rn. 134 ff.: klare Beschriftung)
+$sql->setQuery('UPDATE ' . rex::getTable('consent_manager_text') . ' SET `text` = ? WHERE `uid` = ? AND `text` = ?', ['Alle akzeptieren', 'button_select_all', 'Alle auswählen']);
+$sql->setQuery('UPDATE ' . rex::getTable('consent_manager_text') . ' SET `text` = ? WHERE `uid` = ? AND `text` = ?', ['Accept all', 'button_select_all', 'Select all']);
+$sql->setQuery('UPDATE ' . rex::getTable('consent_manager_text') . ' SET `text` = ? WHERE `uid` = ? AND `text` = ?', ['Acceptera alla', 'button_select_all', 'Välj alla']);
+
 // Mediamanager-Type für Thumbnails erstellen (falls Media Manager verfügbar)
 if (rex_addon::get('media_manager')->isAvailable()) {
     // Prüfe ob Type bereits existiert

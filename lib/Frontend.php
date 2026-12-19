@@ -12,6 +12,7 @@ use rex_article;
 use rex_clang;
 use rex_file;
 use rex_fragment;
+use rex_i18n;
 use rex_logger;
 use rex_path;
 use rex_request;
@@ -126,7 +127,7 @@ class Frontend
 
         $this->cookiegroups = $cookiegroups;
         if (isset($this->cache['texts'][$clang]) && is_array($this->cache['texts'][$clang])) {
-            $this->texts = self::cleanTexts($this->cache['texts'][$clang]);
+            $this->texts = self::cleanTexts($this->cache['texts'][$clang], (int) $clang);
         }
         foreach ($this->cookiegroups as $cookiegroup) {
             foreach ((array) ($cookiegroup['cookie_uids'] ?? []) as $uid) {
@@ -242,7 +243,7 @@ class Frontend
             $this->scriptsUnselect = array_filter($this->scriptsUnselect, strlen(...)); // @phpstan-ignore-line
         }
         if (isset($this->cache['texts'][$clang])) {
-            $this->texts = self::cleanTexts((array) $this->cache['texts'][$clang]);
+            $this->texts = self::cleanTexts((array) $this->cache['texts'][$clang], (int) $clang);
         }
     }
 
@@ -254,14 +255,31 @@ class Frontend
      * @param array<mixed> $texts
      * @return array<mixed>
      */
-    private static function cleanTexts(array $texts): array
+    private static function cleanTexts(array $texts, int $clang = 0): array
     {
         foreach ($texts as $key => $text) {
             if (is_string($text) && str_contains($text, '<')) {
                 $texts[$key] = self::cleanHtml($text);
             }
         }
+
+        // Ablehnen muss auf der ersten Ebene immer möglich sein (DSK OH Digitale Dienste Rn. 124 f.):
+        // fehlt der Text oder ist er leer, den Standardtext in der Sprache der Seite verwenden.
+        if (!isset($texts['button_select_none']) || '' === trim(strip_tags((string) $texts['button_select_none']))) {
+            $texts['button_select_none'] = self::rejectFallback($clang);
+        }
         return $texts;
+    }
+
+    private static function rejectFallback(int $clang): string
+    {
+        $code = strtolower(substr((string) (rex_clang::get($clang) ?? rex_clang::getCurrent())->getCode(), 0, 2));
+        $locale = match ($code) {
+            'de' => 'de_de',
+            'sv' => 'sv_se',
+            default => 'en_gb',
+        };
+        return rex_i18n::msgInLocale('button_select_none', $locale);
     }
 
     /**
@@ -419,11 +437,8 @@ class Frontend
         echo '/* --- Consent-Manager Box Template lang=' . $clang . ' --- */' . PHP_EOL;
         echo 'var consent_manager_box_template = ' . json_encode($boxtemplate, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) . ';' . PHP_EOL . PHP_EOL;
 
-        $lifespan = $addon->getConfig('lifespan', 365);
-        if ('' === $lifespan) {
-            $lifespan = 365;
-        }
-        $content = 'var cmCookieExpires = ' . $lifespan . ';' . PHP_EOL . PHP_EOL;
+        $content = 'var cmCookieExpires = ' . Utility::lifespan() . ';' . PHP_EOL
+            . 'var cmCookieExpiresReject = ' . Utility::rejectLifespan() . ';' . PHP_EOL . PHP_EOL;
         $filenames = [];
         $filenames[] = 'js.cookie.min.js';
         if (file_exists($addon->getAssetsPath('consent_manager_frontend.min.js'))) {
@@ -645,11 +660,8 @@ class Frontend
         $output .= 'var consent_manager_box_template = ' . json_encode($boxtemplate, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) . ';' . PHP_EOL . PHP_EOL;
 
         // Cookie expiration
-        $lifespan = $addon->getConfig('lifespan', 365);
-        if ('' === $lifespan) {
-            $lifespan = 365;
-        }
-        $output .= 'var cmCookieExpires = ' . $lifespan . ';' . PHP_EOL . PHP_EOL;
+        $output .= 'var cmCookieExpires = ' . Utility::lifespan() . ';' . PHP_EOL
+            . 'var cmCookieExpiresReject = ' . Utility::rejectLifespan() . ';' . PHP_EOL . PHP_EOL;
 
         // JavaScript files
         $filenames = [];

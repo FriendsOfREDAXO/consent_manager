@@ -426,8 +426,8 @@ function safeJSONParse(input, fallback) {
         }
 
         if (!hasOptionalConsent) {
-            debugLog('saveConsent: Minimal consent only - setting short cookie lifetime (14 days)');
-            cmCookieAPI.set(cmCookieName, JSON.stringify(cookieData), { expires: 14 });
+            debugLog('saveConsent: Minimal consent only - reject lifetime');
+            cmCookieAPI.set(cmCookieName, JSON.stringify(cookieData), { expires: typeof cmCookieExpiresReject !== 'undefined' ? cmCookieExpiresReject : 14 });
         } else {
             cmCookieAPI.set(cmCookieName, JSON.stringify(cookieData));
         }
