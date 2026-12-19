@@ -70,6 +70,51 @@ Alternativ über Makefile:
 
 `make minify-assets`
 
+## Entwicklung: Pull Requests vorbereiten
+
+Vor einem Pull Request bitte die automatischen Prüfungen ausführen (im geklonten Repository):
+
+```bash
+npm ci          # einmalig, für die JS-Minifizierung
+make pr-check   # oder: .claude/hooks/pr-check.sh
+```
+
+`make pr-check` vergleicht die Änderungen mit `origin/main` und meldet:
+
+- **Fehler** (müssen behoben werden): PHP- oder JS-Syntaxfehler, nicht neu gebaute
+  `assets/consent_manager_frontend.min.js`, neue Sprachschlüssel, die nicht in allen
+  Sprachdateien (`de_de`, `en_gb`, `sv_se`) stehen.
+- **Hinweise** (prüfen und ggf. im PR begründen): fehlender Eintrag in `CHANGELOG.md`,
+  `<script>`/`<style>` ohne Nonce, direkter Zugriff auf `$_GET`/`$_POST`/`$_COOKIE`,
+  `innerHTML` mit eingesetzten Werten, Ausgaben ohne `rex_escape()`, Löschaktionen ohne CSRF-Prüfung.
+
+Mit einer anderen Basis prüfen: `PR_CHECK_BASE=upstream/main make pr-check`.
+
+Die PR-Beschreibung bitte nach der Vorlage gliedern (Problem, Lösung, Kompatibilität, Getestet) –
+GitHub füllt sie beim Anlegen des PR automatisch ein. Pro PR nur ein Thema.
+
+### Mit Claude Code
+
+Wer [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) nutzt, bekommt die Regeln
+automatisch, sobald Claude Code im Repository-Ordner gestartet wird:
+
+- **Skill `consent-manager-pr`** (`.claude/skills/consent-manager-pr/SKILL.md`): Leitfaden zu
+  Kompatibilität, CSP, Sicherheit, Tests und PR-Beschreibung. Claude zieht ihn bei passenden Aufgaben
+  selbst heran; gezielt aufrufen mit `/consent-manager-pr` oder z. B. „Bereite meine Änderung nach
+  dem Skill consent-manager-pr für einen PR vor“.
+- **Hooks** (`.claude/settings.json`), beim ersten Start einmal bestätigen:
+  - Nach jeder Dateiänderung: Syntaxprüfung der PHP- bzw. JS-Datei; nach Änderungen an
+    `assets/consent_manager_frontend.js` wird die `.min.js` automatisch neu gebaut
+    (setzt `npm ci` voraus). Handänderungen an `.min.js`-Dateien werden zurückgewiesen.
+  - Vor `gh pr create`: `pr-check` läuft und verhindert das Anlegen des PR, solange Fehler bestehen.
+
+Voraussetzungen für die Hooks: `bash`, `git`, `php` und `node` im Pfad. Fehlt `php` oder `node`,
+wird die jeweilige Prüfung übersprungen. Abschalten lassen sich die Hooks lokal über
+`.claude/settings.local.json` oder `/hooks` in Claude Code.
+
+KI-gestützte Änderungen sind willkommen, werden aber wie jeder andere Beitrag geprüft: Bitte nur
+Testergebnisse angeben, die tatsächlich ausgeführt wurden.
+
 ## Support und Community
 
 ### Fehler melden
@@ -78,7 +123,7 @@ Alternativ über Makefile:
 
 ### Contributions
 
-Pull Requests sind willkommen.
+Pull Requests sind willkommen – bitte vorher [„Pull Requests vorbereiten“](#entwicklung-pull-requests-vorbereiten) lesen.
 
 ### Community
 

@@ -1,6 +1,6 @@
 # Makefile für Git-Setup und Commit-Validierung
 
-.PHONY: setup-git lint-commits check-branch clean-branches examples theme-compile minify-assets help
+.PHONY: setup-git lint-commits check-branch clean-branches examples theme-compile minify-assets pr-check help
 
 # Git-Template und Hooks einrichten
 setup-git:
@@ -72,6 +72,10 @@ minify-assets:
 		echo "❌ npm nicht installiert. Bitte Node.js/NPM installieren."; \
 	fi
 
+# Prüfungen vor einem Pull Request
+pr-check:
+	@.claude/hooks/pr-check.sh
+
 # Hilfe anzeigen
 help:
 	@echo "📋 Verfügbare Make-Commands:"
@@ -82,5 +86,6 @@ help:
 	@echo "make clean-branches 🧹 Bereinige merged Branches"
 	@echo "make theme-compile  🎨 SCSS Themes kompilieren"
 	@echo "make minify-assets  🧩 Frontend-Assets minifizieren"
+	@echo "make pr-check       ✅ Änderungen vor einem Pull Request prüfen"
 	@echo "make examples       📝 Zeige Beispiel-Commits"
 	@echo "make help           ❓ Diese Hilfe anzeigen"
