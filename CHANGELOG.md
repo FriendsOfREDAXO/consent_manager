@@ -1,5 +1,21 @@
 # REDAXO consent_manager - Changelog
 
+## Version 5.10.0 - unveröffentlicht
+
+Abgleich mit der DSK-Orientierungshilfe Digitale Dienste, offene Punkte in #530. **Für dieses AddOn wird eine neue Projektleitung gesucht** (siehe README).
+
+### Geändert (bitte beachten)
+
+- **Ablehnung gilt länger:** Wer nur notwendige Dienste wählt, wird standardmäßig erst nach **180 Tagen** erneut gefragt (bisher fest 14 Tage). Neue Einstellung *Einstellungen → Technische Details → Lebensdauer einer Ablehnung*; höchstens die Lebensdauer des Cookies. Ständiges Nachfragen nach einer Ablehnung gilt als Druck auf die Besucher (EDSA Cookie-Banner-Taskforce). Wer das alte Verhalten möchte, trägt 14 ein.
+- **„Alle akzeptieren“ statt „Alle auswählen“:** Die Schaltfläche erteilt die Einwilligung sofort, die Beschriftung sagt das jetzt (DSK OH Rn. 134 ff.). Unveränderte Standardtexte (de, en, sv) werden beim Update umgestellt, eigene Texte bleiben; die Texte-Seite weist auf eine unklare Beschriftung hin.
+- **Theme „A11y Banner unten“:** „Alle akzeptieren“ ist nicht mehr farbig hervorgehoben, alle drei Schaltflächen sind gleich gestaltet. Die bisherige weiße Schrift auf Grün erreichte keinen Kontrast von 4,5:1.
+
+### Behoben
+
+- „Nur notwendige“ fehlte auf der ersten Ebene, wenn der Text leer war. Jetzt greift der Standardtext in der Sprache der Seite (de, sv, sonst en).
+- Die Lebensdauer des Cookies wird als Zahl ausgegeben und auf 400 Tage begrenzt (Höchstwert der Browser).
+
+
 ## Version 5.9.5 - 2026-12-19
 
 Danke an @alexwenz (#520) und an @oioix für die genauen Fehlerberichte und Korrekturen (#521, #522, #523, #525, #526).
