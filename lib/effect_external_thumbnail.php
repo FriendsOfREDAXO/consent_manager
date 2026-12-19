@@ -67,6 +67,18 @@ class rex_effect_external_thumbnail extends rex_effect_abstract
                 return;
             }
 
+            // Nur gültige Video-IDs extern abrufen (YouTube: 11 Zeichen, Vimeo: Ziffern),
+            // sonst ohne Anfrage und ohne Log-Eintrag das Ersatzbild
+            $validId = match ($service) {
+                'youtube' => 1 === preg_match('/^[A-Za-z0-9_-]{11}$/', (string) $videoId),
+                'vimeo' => 1 === preg_match('/^\d{1,15}$/', (string) $videoId),
+                default => true,
+            };
+            if (!$validId) {
+                $this->createFallbackImage();
+                return;
+            }
+
             $thumbnailUrl = $this->getThumbnailUrl($service, $videoId);
 
             if (null === $thumbnailUrl || '' === $thumbnailUrl) {

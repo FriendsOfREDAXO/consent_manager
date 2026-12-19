@@ -10,6 +10,10 @@ $func = rex_request::request('func', 'string');
 $csrf = rex_csrf_token::factory('consent_manager_domain');
 $table = rex::getTable('consent_manager_domain');
 $msg = '';
+if ('delete' === $func && !$csrf->isValid()) {
+    $msg = rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+    $func = '';
+}
 if ('delete' === $func) {
     $db = rex_sql::factory();
     $db->setTable($table);

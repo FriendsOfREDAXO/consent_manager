@@ -112,7 +112,7 @@ $backdropStyle = $backdropEnabled ? 'background: rgba(0,0,0,0.6);' : 'background
                                                     </a>
                                                     <div class="uk-accordion-content uk-text-small" style="padding: 0 15px 15px 15px; margin-top: 0;">
                                                         <div class="uk-margin-small-bottom">
-                                                            <strong><?= $consent_manager->texts['provider'] ?? 'Anbieter' ?>:</strong> <?= rex_escape($cookie['provider'] ?? '') ?>
+                                                            <strong><?= rtrim(trim((string) ($consent_manager->texts['provider'] ?? 'Anbieter')), ':') ?>:</strong> <?= rex_escape($cookie['provider'] ?? '') ?>
                                                         </div>
                                                         
                                                         <div class="uk-margin-small-bottom text-muted">

@@ -9,6 +9,7 @@
  */
 
 use FriendsOfRedaxo\ConsentManager\Frontend;
+use FriendsOfRedaxo\ConsentManager\Utility;
 
 $consent_manager = new Frontend($this->getVar('forceCache'));
 if (is_string(rex_request::server('HTTP_HOST'))) {
@@ -19,13 +20,17 @@ $output = '';
 
 if (0 !== count($consent_manager->cookiegroups)) { /** phpstan-ignore-line */
     // Cookie Consent + History
-    $cookieName = rex_addon::get('consent_manager')->getConfig('cookie_name', 'consentmanager');
+    $cookieName = Utility::cookieName();
     $cookiedata = [];
     if (is_string(rex_request::cookie($cookieName))) {
         $cookiedata = (array) json_decode(rex_request::cookie($cookieName), true);
     }
     $consent_manager_cookie = null !== rex_request::cookie($cookieName) ? $cookiedata : null;
-    if (null !== $consent_manager_cookie && isset($consent_manager_cookie['cachelogid'])) {
+    // Nur die eigenen Einträge des Besuchers (consentid aus seinem Cookie), nie die anderer Besucher
+    $ownConsentId = isset($consent_manager_cookie['consentid']) && is_string($consent_manager_cookie['consentid'])
+        && 1 === preg_match('/^[a-f0-9.]{1,30}$/i', $consent_manager_cookie['consentid'])
+        ? $consent_manager_cookie['consentid'] : '';
+    if (null !== $consent_manager_cookie && isset($consent_manager_cookie['cachelogid']) && '' !== $ownConsentId) {
         $db = rex_sql::factory();
         $db->setDebug(false);
         $db->setQuery(
@@ -33,9 +38,10 @@ if (0 !== count($consent_manager->cookiegroups)) { /** phpstan-ignore-line */
                         FROM ' . rex::getTable('consent_manager_consent_log') . '
                         WHERE ' . rex::getTable('consent_manager_consent_log') . '.cachelogid = :cachelogid
                         AND ' . rex::getTable('consent_manager_consent_log') . '.domain = :domain
+                        AND ' . rex::getTable('consent_manager_consent_log') . '.consentid = :consentid
                         ORDER BY ' . rex::getTable('consent_manager_consent_log') . '.id DESC
                         LIMIT 5',
-            ['cachelogid' => $consent_manager_cookie['cachelogid'], 'domain' => $consent_manager->domainName],
+            ['cachelogid' => $consent_manager_cookie['cachelogid'], 'domain' => $consent_manager->domainName, 'consentid' => $ownConsentId],
         );
         $history = $db->getArray();
         $consents = [];
@@ -46,7 +52,7 @@ if (0 !== count($consent_manager->cookiegroups)) { /** phpstan-ignore-line */
         $consents_service_names = [];
         foreach ($consents as $consent) {
             // XSS-Schutz: Service-Namen escapen
-            $consents_service_names[] = rex_escape($consent_manager->cookies[$consent]['service_name']) . ' (' . rex_escape($consent) . ')';
+            $consents_service_names[] = rex_escape($consent_manager->cookies[$consent]['service_name'] ?? $consent) . ' (' . rex_escape($consent) . ')';
         }
         $consents_uids_output = implode(', ', $consents_service_names);
 
@@ -69,7 +75,7 @@ if (0 !== count($consent_manager->cookiegroups)) { /** phpstan-ignore-line */
             $consents_service_names = [];
             foreach ($consents as $consent) {
                 // XSS-Schutz: Service-Namen escapen
-                $consents_service_names[] = rex_escape($consent_manager->cookies[$consent]['service_name']) . ' (' . rex_escape($consent) . ')';
+                $consents_service_names[] = rex_escape($consent_manager->cookies[$consent]['service_name'] ?? $consent) . ' (' . rex_escape($consent) . ')';
             }
             $consents_uids_output = implode(', ', $consents_service_names);
             $output .= '<tr>';

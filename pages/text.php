@@ -87,6 +87,10 @@ if ('uid_rename_dryrun' === $func || 'uid_rename_apply' === $func) {
     }
     $func = '';
 }
+if ('delete' === $func && !$csrf->isValid()) {
+    $msg = rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+    $func = '';
+}
 if ('delete' === $func) {
     CLang::deleteDataset($table, $pid);
 } elseif ('add' === $func || 'edit' === $func) {

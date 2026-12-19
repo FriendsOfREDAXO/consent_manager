@@ -47,12 +47,28 @@ $field = $form->addTextField('cookie_name');
 $field->setLabel(rex_i18n::msg('consent_manager_config_cookie_name_label'));
 $field->setValue((string) $addon->getConfig('cookie_name', 'consentmanager'));
 $field->setNotice(rex_i18n::msg('consent_manager_config_cookie_name_notice'));
+$field->getValidator()->add('match', rex_i18n::msg('consent_manager_config_cookie_name_invalid'), FriendsOfRedaxo\ConsentManager\Utility::COOKIE_NAME_PATTERN);
 
 // Cookie Lebensdauer
 $field = $form->addTextField('lifespan');
 $field->setLabel(rex_i18n::msg('consent_manager_config_lifespan_label'));
 $field->setAttribute('type', 'number');
 $field->setNotice(rex_i18n::msg('consent_manager_config_lifespan_notice'));
+
+// Cookie SameSite
+$field = $form->addSelectField('cookie_samesite');
+$field->setLabel(rex_i18n::msg('consent_manager_config_cookie_samesite_label'));
+$select = $field->getSelect();
+$select->addOption(rex_i18n::msg('consent_manager_config_cookie_samesite_lax'), 'Lax');
+$select->addOption(rex_i18n::msg('consent_manager_config_cookie_samesite_strict'), 'Strict');
+$select->addOption(rex_i18n::msg('consent_manager_config_cookie_samesite_none'), 'None');
+$field->setNotice(rex_i18n::msg('consent_manager_config_cookie_samesite_notice'));
+
+// Cookie Secure
+$field = $form->addCheckboxField('cookie_secure');
+$field->setLabel(rex_i18n::msg('consent_manager_config_cookie_secure_label'));
+$field->addOption(rex_i18n::msg('consent_manager_config_cookie_secure_enable'), 1);
+$field->setNotice(rex_i18n::msg('consent_manager_config_cookie_secure_notice'));
 
 // Token Einstellungen
 $field = $form->addTextField('skip_consent');

@@ -26,8 +26,10 @@ class ConsentManager extends rex_api_function
         $domain = rex_request::post('domain', 'string', false);
         $consentid = rex_request::post('consentid', 'string', false);
         $consent_manager = false;
-        if (is_string(rex_request::cookie('consentmanager'))) {
-            $consent_manager = (array) json_decode(rex_request::cookie('consentmanager'), true);
+        // Cookie-Name aus den Einstellungen (wie im Frontend-JS), nicht fest 'consentmanager'
+        $cookieName = Utility::cookieName();
+        if (is_string(rex_request::cookie($cookieName))) {
+            $consent_manager = (array) json_decode(rex_request::cookie($cookieName), true);
         }
         if (false === $domain || false === $consentid || false === $consent_manager) {
             exit;

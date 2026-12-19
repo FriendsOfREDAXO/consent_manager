@@ -23,6 +23,90 @@ use function trim;
 
 class Utility
 {
+    /** Erlaubte Zeichen für den Namen des Consent-Cookies. */
+    public const COOKIE_NAME_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/';
+
+    /**
+     * Name des Consent-Cookies aus den Einstellungen.
+     * Ein Name, den kein Browser als Cookie-Namen annimmt (Leerzeichen, ;, = …), fällt auf den Standard zurück.
+     *
+     * @api
+     */
+    public static function cookieName(): string
+    {
+        $name = trim((string) rex_addon::get('consent_manager')->getConfig('cookie_name', 'consentmanager'));
+        return 1 === preg_match(self::COOKIE_NAME_PATTERN, $name) ? $name : 'consentmanager';
+    }
+
+    /**
+     * Frühere Namen des Consent-Cookies (nach einer Änderung in den Einstellungen).
+     * Cookies unter diesen Namen werden im Browser der Besucher gelöscht.
+     *
+     * @api
+     * @return list<string>
+     */
+    public static function previousCookieNames(): array
+    {
+        $names = rex_addon::get('consent_manager')->getConfig('cookie_names_previous', []);
+        if (!is_array($names)) {
+            return [];
+        }
+        $active = self::cookieName();
+        $result = [];
+        foreach ($names as $name) {
+            if (is_string($name) && $name !== $active && 1 === preg_match(self::COOKIE_NAME_PATTERN, $name)) {
+                $result[] = $name;
+            }
+        }
+        return array_values(array_unique($result));
+    }
+
+    /**
+     * Merkt sich den bisherigen Cookie-Namen, wenn er in den Einstellungen geändert wurde.
+     * Läuft im Backend, damit auch Änderungen per Import oder rex_config erfasst werden.
+     *
+     * @api
+     */
+    public static function trackCookieNameChange(): void
+    {
+        $addon = rex_addon::get('consent_manager');
+        $active = self::cookieName();
+        $known = (string) $addon->getConfig('cookie_name_active', '');
+        if ($known === $active) {
+            return;
+        }
+        if ('' !== $known) {
+            $previous = $addon->getConfig('cookie_names_previous', []);
+            $previous = is_array($previous) ? $previous : [];
+            $previous = array_values(array_diff($previous, [$known, $active]));
+            $previous[] = $known;
+            // Nur die letzten Namen merken
+            $addon->setConfig('cookie_names_previous', array_slice($previous, -5));
+        }
+        $addon->setConfig('cookie_name_active', $active);
+    }
+
+    /**
+     * SameSite- und Secure-Attribut des Consent-Cookies.
+     * SameSite=None nehmen Browser nur mit Secure an, daher wird Secure dann erzwungen.
+     *
+     * @api
+     * @return array{sameSite: string, secure: bool}
+     */
+    public static function cookieAttributes(): array
+    {
+        $addon = rex_addon::get('consent_manager');
+        $sameSite = ucfirst(strtolower(trim((string) $addon->getConfig('cookie_samesite', 'Lax'))));
+        if (!in_array($sameSite, ['Lax', 'Strict', 'None'], true)) {
+            $sameSite = 'Lax';
+        }
+        $secure = (bool) str_replace('|', '', (string) $addon->getConfig('cookie_secure', ''));
+        if ('None' === $sameSite) {
+            $secure = true;
+        }
+        return ['sameSite' => $sameSite, 'secure' => $secure];
+    }
+
     /**
      * Check consent for cookieUid.
      *
@@ -30,7 +114,7 @@ class Utility
      */
     public static function has_consent(string $cookieUid): bool
     {
-        $cookieName = (string) rex_addon::get('consent_manager')->getConfig('cookie_name', 'consentmanager');
+        $cookieName = self::cookieName();
         if (null !== rex_request::cookie($cookieName) && is_string(rex_request::cookie($cookieName))) {
             $cookieData = (array) json_decode(rex_request::cookie($cookieName), true);
             if (isset($cookieData['consents']) && is_array($cookieData['consents']) && 0 !== count($cookieData['consents'])) {

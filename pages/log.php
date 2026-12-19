@@ -61,8 +61,8 @@ $list->setColumnFormat('consents', 'custom', static function ($params) {
     /** @var rex_list $list */
     $list = $params['list'];
     $consents = (array) json_decode((string) $list->getValue('consents'));
-    $str = implode(', ', $consents);
-    return $str;
+    $str = implode(', ', array_map(static fn ($uid): string => is_scalar($uid) ? (string) $uid : '', $consents));
+    return rex_escape($str);
 });
 $list->setNoRowsMessage(rex_i18n::msg('list_no_rows'));
 
@@ -118,11 +118,15 @@ function loadConsentStats() {
     });
 }
 
+function escapeStatsHtml(value) {
+    return $('<div>').text(value === null || value === undefined ? '' : String(value)).html();
+}
+
 function renderStats(data) {
     var html = '';
     
     // Summary
-    html += '<div class="row"><div class="col-md-12"><h4><?= rex_i18n::msg('consent_manager_stats_total') ?> ' + data.total + '</h4></div></div>';
+    html += '<div class="row"><div class="col-md-12"><h4><?= rex_i18n::msg('consent_manager_stats_total') ?> ' + escapeStatsHtml(data.total) + '</h4></div></div>';
     html += '<hr>';
 
     // Cookies
@@ -134,8 +138,8 @@ function renderStats(data) {
     $.each(data.cookies, function(uid, count) {
         var percent = data.total > 0 ? Math.round((count / data.total) * 100) : 0;
         html += '<tr>';
-        html += '<td>' + uid + '</td>';
-        html += '<td>' + count + '</td>';
+        html += '<td>' + escapeStatsHtml(uid) + '</td>';
+        html += '<td>' + escapeStatsHtml(count) + '</td>';
         html += '<td><div class="progress" style="margin-bottom:0"><div class="progress-bar" role="progressbar" style="width: ' + percent + '%;">' + percent + '%</div></div></td>';
         html += '</tr>';
     });
@@ -149,8 +153,8 @@ function renderStats(data) {
     html += '<thead><tr><th><?= rex_i18n::msg('consent_manager_stats_date') ?></th><th><?= rex_i18n::msg('consent_manager_stats_count') ?></th></tr></thead><tbody>';
     $.each(data.daily, function(i, day) {
         html += '<tr>';
-        html += '<td>' + day.date + '</td>';
-        html += '<td>' + day.count + '</td>';
+        html += '<td>' + escapeStatsHtml(day.date) + '</td>';
+        html += '<td>' + escapeStatsHtml(day.count) + '</td>';
         html += '</tr>';
     });
     html += '</tbody></table>';

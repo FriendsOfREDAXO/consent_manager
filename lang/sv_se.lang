@@ -188,6 +188,14 @@ consent_manager_config_backdrop_enabled = Mörk bakgrund (standard)
 consent_manager_config_backdrop_disabled = Transparent / Inaktiverad
 consent_manager_config_lifespan_label = Livstid
 consent_manager_config_lifespan_notice = Livstid för inställningscookien i dagar. Standard: 365
+consent_manager_config_cookie_samesite_label = SameSite-attribut
+consent_manager_config_cookie_samesite_notice = SameSite-attribut för samtyckescookien. Cookien läses bara av den egna webbplatsen, "Lax" passar nästan alltid. Med "None" sätts cookien alltid med Secure, annars avvisar webbläsare den.
+consent_manager_config_cookie_samesite_lax = Lax (standard)
+consent_manager_config_cookie_samesite_strict = Strict
+consent_manager_config_cookie_samesite_none = None (sätter Secure automatiskt)
+consent_manager_config_cookie_secure_label = Secure-flagga
+consent_manager_config_cookie_secure_enable = Skicka cookie endast via HTTPS
+consent_manager_config_cookie_secure_notice = Samtyckescookien skickas bara via HTTPS. Aktivera bara om webbplatsen enbart nås via HTTPS – annars kan cookien inte sättas via HTTP och rutan visas om och om igen.
 consent_manager_config_token_legend = Hoppa över samtyckesruta
 consent_manager_config_token_label = Token
 consent_manager_config_token_notice = Skicka denna token som GET-parameter <code>skip_consent=MITTTOKEN</code> för att hoppa över samtycke.
@@ -480,7 +488,8 @@ consent_manager_theme_editor_saved = Tema "{0}" har skapats och sparats framgån
 consent_manager_theme_editor_project_addon_required = Tema-editorn kräver det installerade "project"-tillägget för att spara anpassade teman. Vänligen installera project-tillägget via installeraren.
 
 consent_manager_config_cookie_name_label = Cookie-namn
-consent_manager_config_cookie_name_notice = Namnet på cookie där samtycket lagras. Standard: consentmanager
+consent_manager_config_cookie_name_notice = Namnet på cookie där samtycket lagras. Tillåtna är bokstäver, siffror, - och _. Efter en ändring frågar rutan alla besökare igen, cookies med det tidigare namnet raderas. Standard: consentmanager
+consent_manager_config_cookie_name_invalid = Cookienamnet får bara innehålla bokstäver, siffror, - och _ (högst 64 tecken).
 
 # Auto-Blocking Funktion
 consent_manager_config_auto_blocking = Auto-Blocking för manuellt infogad HTML

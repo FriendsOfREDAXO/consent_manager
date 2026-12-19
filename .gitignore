@@ -44,3 +44,7 @@ test-results/
 
 # PHP CS Fixer cache
 .php-cs-fixer.cache
+
+# Kompilierte Themes aus dem project-AddOn (entstehen pro Installation)
+themes/project_*.css
+themes/project_*.css.map

@@ -113,7 +113,9 @@ function safeJSONParse(input, fallback) {
     }
     consent_managerBox = new DOMParser().parseFromString(consent_manager_box_template, 'text/html');
     consent_managerBox = consent_managerBox.getElementById('consent_manager-background');
+    var applyBoxStyles = prepareBoxForCsp(consent_managerBox);
     document.querySelectorAll('body')[0].appendChild(consent_managerBox);
+    applyBoxStyles();
 
     // aktuelle Major-AddOn-Version auslesen
     addonVersion = parseInt(consent_manager_parameters.version);
@@ -134,8 +136,8 @@ function safeJSONParse(input, fallback) {
     debugLog('Startup: Triggering scripts for enabled consents', consents);
     consents.forEach(function (uid) {
         debugLog('Startup: Processing consent UID', uid);
-        var scriptElement = consent_managerBox.querySelector('[data-uid="script-' + uid + '"]');
-        var unselectElement = consent_managerBox.querySelector('[data-uid="script-unselect-' + uid + '"]');
+        var scriptElement = findScriptElement(uid, false);
+        var unselectElement = findScriptElement(uid, true);
         debugLog('Startup: Elements found', {
             scriptElement: !!scriptElement,
             unselectElement: !!unselectElement
@@ -161,8 +163,8 @@ function safeJSONParse(input, fallback) {
         var consentsSet = new Set(consents);
         cookieUids.forEach(function (uid) {
             if(!consentsSet.has(uid)) {
-                removeScript(consent_managerBox.querySelector('[data-uid="script-' + uid + '"]'));
-                addScript(consent_managerBox.querySelector('[data-uid="script-unselect-' + uid + '"]'));
+                removeScript(findScriptElement(uid, false));
+                addScript(findScriptElement(uid, true));
             }
         });
     });
@@ -373,8 +375,8 @@ function safeJSONParse(input, fallback) {
                         consents.push(uid);
                         consentsSet.add(uid);
                         debugLog('saveConsent: Führe Script aus für UID', uid);
-                        var scriptElement = consent_managerBox.querySelector('[data-uid="script-' + uid + '"]');
-                        var unselectElement = consent_managerBox.querySelector('[data-uid="script-unselect-' + uid + '"]');
+                        var scriptElement = findScriptElement(uid, false);
+                        var unselectElement = findScriptElement(uid, true);
                         debugLog('saveConsent: Elements gefunden', {
                             scriptElement: !!scriptElement,
                             unselectElement: !!unselectElement,
@@ -386,8 +388,8 @@ function safeJSONParse(input, fallback) {
                 } else {
                     debugLog('saveConsent: Consent verweigert für', cookieUids);
                     cookieUids.forEach(function (uid) {
-                        removeScript(consent_managerBox.querySelector('[data-uid="script-' + uid + '"]'));
-                        addScript(consent_managerBox.querySelector('[data-uid="script-unselect-' + uid + '"]'));
+                        removeScript(findScriptElement(uid, false));
+                        addScript(findScriptElement(uid, true));
                     });
                 }
             });
@@ -399,14 +401,14 @@ function safeJSONParse(input, fallback) {
                 if (el.disabled) {
                     cookieUids.forEach(function (uid) {
                         consents.push(uid);
-                        addScript(consent_managerBox.querySelector('[data-uid="script-' + uid + '"]'));
-                        removeScript(consent_managerBox.querySelector('[data-uid="script-unselect-' + uid + '"]'));
+                        addScript(findScriptElement(uid, false));
+                        removeScript(findScriptElement(uid, true));
                     });
                 } else {
                     el.checked = false;
                     cookieUids.forEach(function (uid) {
-                        removeScript(consent_managerBox.querySelector('[data-uid="script-' + uid + '"]'));
-                        addScript(consent_managerBox.querySelector('[data-uid="script-unselect-' + uid + '"]'));
+                        removeScript(findScriptElement(uid, false));
+                        addScript(findScriptElement(uid, true));
                     });
                 }
             });
@@ -439,9 +441,24 @@ function safeJSONParse(input, fallback) {
             debugLog('Google Consent Mode not available for mapping');
         }
         
+        var needsReload = document.querySelectorAll('.consent_manager-show-box-reload').length || consent_manager_parameters.forcereload === 1 || reloadOnConsent;
+        var finished = false;
+        function finishSave() {
+            if (finished) {
+                return;
+            }
+            finished = true;
+            if (needsReload) {
+                location.reload();
+            } else {
+                document.dispatchEvent(new CustomEvent('consent_manager-saved', { detail: JSON.stringify(consents) }));
+            }
+        }
+
         if (typeof cmCookieAPI.get(cmCookieName) === 'undefined') {
             consent_manager_parameters.no_cookie_set = true;
             console.warn('Addon consent_manager: Es konnte kein Cookie für die Domain ' + document.domain + ' gesetzt werden!');
+            finishSave();
         } else {
             // Async logging to avoid blocking UI (replaced deprecated synchronous XHR)
             // Use same-origin current URL to avoid mixed-content/CORS failures when fe_controller differs.
@@ -449,10 +466,14 @@ function safeJSONParse(input, fallback) {
             var separator = url.indexOf('?') === -1 ? '?' : '&';
             url = url + separator + 'rex-api-call=consent_manager&buster=' + new Date().getTime();
             var params = 'domain=' + encodeURIComponent(document.domain) + '&consentid=' + encodeURIComponent(consent_manager_parameters.consentid) + '&buster=' + new Date().getTime();
-            
-            fetch(url, {
+
+            // Issue #523: Ein sofortiges location.reload() bricht die Anfrage ab, der Nachweis fehlt dann im Log.
+            // keepalive hält die Anfrage über den Seitenwechsel hinaus am Leben; vor einem Reload wird
+            // zusätzlich auf die Antwort gewartet, höchstens 1,5 Sekunden.
+            var logRequest = fetch(url, {
                 method: 'POST',
                 credentials: 'same-origin',
+                keepalive: true,
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'Cache-Control': 'no-cache, no-store, max-age=0'
@@ -462,13 +483,53 @@ function safeJSONParse(input, fallback) {
                 console.error('Addon consent_manager: Fehler beim speichern des Consent!', error);
                 debugLog('Consent logging failed', error);
             });
-        }
 
-        if (document.querySelectorAll('.consent_manager-show-box-reload').length || consent_manager_parameters.forcereload === 1 || reloadOnConsent) {
-            location.reload();
-        } else {
-            document.dispatchEvent(new CustomEvent('consent_manager-saved', { detail: JSON.stringify(consents) }));
+            if (needsReload) {
+                logRequest.then(finishSave, finishSave);
+                setTimeout(finishSave, 1500);
+            } else {
+                finishSave();
+            }
         }
+    }
+
+    // Strikte CSP (Issue #521): Das Box-Template kommt aus dem gecachten outputjs. style-Attribute
+    // würden beim Einfügen blockiert (style-src-attr) und der <style>-Block trägt die Nonce aus dem
+    // Cache-Zeitpunkt. Deshalb style-Attribute nach dem Einfügen per CSSOM setzen (unterliegt nicht
+    // der CSP) und <style> mit der Nonce der aktuellen Seite neu anlegen – wie bei den Scripts.
+    function prepareBoxForCsp(box) {
+        var nonce = consent_manager_parameters.cspNonce || cmScriptNonce || '';
+        var styled = [];
+        var elements = [box].concat(Array.prototype.slice.call(box.querySelectorAll('[style]')));
+        elements.forEach(function (el) {
+            if (el.hasAttribute('style')) {
+                styled.push([el, el.getAttribute('style')]);
+                el.removeAttribute('style');
+            }
+        });
+        Array.prototype.slice.call(box.querySelectorAll('style')).forEach(function (oldStyle) {
+            var style = document.createElement('style');
+            if (nonce) {
+                style.setAttribute('nonce', nonce);
+            }
+            if (oldStyle.media) {
+                style.media = oldStyle.media;
+            }
+            style.textContent = oldStyle.textContent;
+            oldStyle.parentNode.replaceChild(style, oldStyle);
+        });
+        return function () {
+            styled.forEach(function (entry) {
+                entry[0].style.cssText = entry[1];
+            });
+        };
+    }
+
+    // Script-Container eines Dienstes. Die echten Container stehen am Ende der Box, daher der letzte
+    // Treffer – ein gleichnamiges Element in den Texten weiter oben wird so nie ausgeführt.
+    function findScriptElement(uid, unselect) {
+        var matches = consent_managerBox.querySelectorAll('[data-uid="script-' + (unselect ? 'unselect-' : '') + uid + '"]');
+        return matches.length ? matches[matches.length - 1] : null;
     }
 
     function deleteCookies() {
@@ -477,7 +538,15 @@ function safeJSONParse(input, fallback) {
         
         // Liste aller möglichen Cookie-Namen (alt + neu) für komplette Bereinigung
         var cookieNamesToDelete = ['consent_manager', 'consent_manager_test', 'consentmanager', 'consentmanager_test', cmCookieName, cmCookieName + '_test'];
-        
+        // Frühere, in den Einstellungen ersetzte Cookie-Namen (Issue #522)
+        if (Array.isArray(consent_manager_parameters.cookieNamesPrevious)) {
+            consent_manager_parameters.cookieNamesPrevious.forEach(function (name) {
+                if (typeof name === 'string' && name !== '' && name !== cmCookieName) {
+                    cookieNamesToDelete.push(name, name + '_test');
+                }
+            });
+        }
+
         // Explizit alle Cookie-Namen bereinigen (alt + neu, alle Domain-Varianten)
         cookieNamesToDelete.forEach(function(name) {
             // Ohne Domain

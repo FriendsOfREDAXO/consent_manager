@@ -213,6 +213,14 @@ consent_manager_config_backdrop_enabled = Darken background (Default)
 consent_manager_config_backdrop_disabled = Transparent / Disabled
 consent_manager_config_lifespan_label = Lifetime
 consent_manager_config_lifespan_notice = Lifetime of the settings cookie in days. Default: 365
+consent_manager_config_cookie_samesite_label = SameSite attribute
+consent_manager_config_cookie_samesite_notice = SameSite attribute of the consent cookie. The cookie is only read by your own website, "Lax" fits almost always. With "None" the cookie is always set with Secure, otherwise browsers reject it.
+consent_manager_config_cookie_samesite_lax = Lax (default)
+consent_manager_config_cookie_samesite_strict = Strict
+consent_manager_config_cookie_samesite_none = None (sets Secure automatically)
+consent_manager_config_cookie_secure_label = Secure flag
+consent_manager_config_cookie_secure_enable = Send cookie only via HTTPS
+consent_manager_config_cookie_secure_notice = The consent cookie is only sent via HTTPS. Only enable this if the website is reachable via HTTPS exclusively – otherwise the cookie cannot be set via HTTP and the box keeps appearing.
 consent_manager_config_token_legend = Skip consent window
 consent_manager_config_token_label = Token
 consent_manager_config_token_notice = Pass this token as GET parameter <code>skip_consent=MYTOKEN</code> to skip consent.
@@ -514,7 +522,8 @@ consent_manager_stats_count = Count
 consent_manager_stats_history = History (Days)
 consent_manager_stats_date = Date
 consent_manager_config_cookie_name_label = Cookie Name
-consent_manager_config_cookie_name_notice = Name of the cookie in which consent is stored. The system service "consentmanager" uses this value at runtime and overrides the value entered in the service at "Name". Default: consentmanager
+consent_manager_config_cookie_name_notice = Name of the cookie in which consent is stored. The system service "consentmanager" uses this value at runtime and overrides the value entered in the service at "Name". Allowed are letters, digits, - and _. After a change the box asks all visitors again, cookies under the previous name are deleted. Default: consentmanager
+consent_manager_config_cookie_name_invalid = The cookie name may only contain letters, digits, - and _ (64 characters at most).
 
 # Auto-Blocking Feature
 consent_manager_config_auto_blocking = Auto-Blocking for manually inserted HTML
