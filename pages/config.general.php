@@ -54,6 +54,25 @@ $field->setLabel(rex_i18n::msg('consent_manager_config_lifespan_label'));
 $field->setAttribute('type', 'number');
 $field->setNotice(rex_i18n::msg('consent_manager_config_lifespan_notice'));
 
+// Cookie SameSite
+$samesiteValue = (string) $addon->getConfig('cookie_samesite', 'Lax');
+$field = $form->addSelectField('cookie_samesite');
+$field->setLabel(rex_i18n::msg('consent_manager_config_cookie_samesite_label'));
+$select = $field->getSelect();
+$select->addOption(rex_i18n::msg('consent_manager_config_cookie_samesite_lax'), 'Lax');
+$select->addOption(rex_i18n::msg('consent_manager_config_cookie_samesite_strict'), 'Strict');
+$select->addOption(rex_i18n::msg('consent_manager_config_cookie_samesite_none'), 'None');
+// Wert aus der Config als ausgewählt markieren
+$select->setSelected($samesiteValue);
+$field->setNotice(rex_i18n::msg('consent_manager_config_cookie_samesite_notice'));
+
+// Cookie Secure
+$field = $form->addCheckboxField('cookie_secure');
+$field->setLabel(rex_i18n::msg('consent_manager_config_cookie_secure_label'));
+$field->addOption(rex_i18n::msg('consent_manager_config_cookie_secure_enable'), 1);
+$field->setValue((bool) $addon->getConfig('cookie_secure', false));
+$field->setNotice(rex_i18n::msg('consent_manager_config_cookie_secure_notice'));
+
 // Token Einstellungen
 $field = $form->addTextField('skip_consent');
 $field->setLabel(rex_i18n::msg('consent_manager_config_token_label'));
