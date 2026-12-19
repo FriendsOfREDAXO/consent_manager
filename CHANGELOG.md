@@ -1,6 +1,6 @@
 # REDAXO consent_manager - Changelog
 
-## Version 5.9.5 - unveröffentlicht
+## Version 5.9.5 - 2026-12-19
 
 Danke an @alexwenz (#520) und an @oioix für die genauen Fehlerberichte und Korrekturen (#521, #522, #523, #525, #526).
 
@@ -20,12 +20,13 @@ Danke an @alexwenz (#520) und an @oioix für die genauen Fehlerberichte und Korr
 
 ### Neu
 
-- Einstellungen → Allgemein: `SameSite` (Lax, Strict, None) und `Secure` für den Consent-Cookie (#526). Bei `None` wird `Secure` immer gesetzt, sonst nehmen Browser den Cookie nicht an. Der Cookie-Name wird beim Speichern geprüft (Buchstaben, Ziffern, `-`, `_`).
+- Einstellungen → Technische Details: `SameSite` (Lax, Strict, None) und `Secure` für den Consent-Cookie (#526). Bei `None` wird `Secure` immer gesetzt, sonst nehmen Browser den Cookie nicht an. Der Cookie-Name wird beim Speichern geprüft (Buchstaben, Ziffern, `-`, `_`).
 
 ### Intern
 
 - Verweise auf die entfernte `consent_manager_polyfills.js` entfernt (#523).
 - Versehentlich eingecheckte, kompilierte Themes aus einem `project`-AddOn (`themes/project_*.css`) entfernt; solche Dateien werden pro Installation bei Bedarf neu erzeugt und sind jetzt in `.gitignore`.
+- Hilfen für Pull Requests: `make pr-check`, PR-Vorlage sowie Skill und Hooks für Claude Code (siehe README, #528).
 
 ## Version 5.9.4 - 2026-11-19
 

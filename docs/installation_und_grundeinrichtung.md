@@ -112,9 +112,18 @@ Empfohlene Startwerte:
 
 Backend: `Consent Manager → Einstellungen → Technische Details`
 
-Im Feld **Cookie-Name** wird der aktuell gespeicherte Name des Consent-Cookies angezeigt und bearbeitet. Der Standardwert ist `consentmanager`. Nach einer Änderung sollte geprüft werden, ob bestehende Integrationen oder eigene JavaScript-Abfragen noch den alten Namen verwenden.
+Im Feld **Cookie-Name** wird der aktuell gespeicherte Name des Consent-Cookies angezeigt und bearbeitet. Der Standardwert ist `consentmanager`. Erlaubt sind Buchstaben, Ziffern, `-` und `_` (höchstens 64 Zeichen). Nach einer Änderung sollte geprüft werden, ob bestehende Integrationen oder eigene JavaScript-Abfragen noch den alten Namen verwenden.
+
+Wird der Name geändert, löscht der Consent Manager Cookies unter den bisherigen Namen bei den Besuchern (die letzten fünf Namen werden gemerkt). Die Box fragt danach alle Besucher erneut.
 
 Der konfigurierte Wert wird zur Laufzeit auch für den System-Dienst verwendet. Ein dort eventuell hinterlegter abweichender Cookie-Name wird überschrieben.
+
+## SameSite und Secure
+
+Backend: `Consent Manager → Einstellungen → Technische Details`
+
+- **SameSite:** `Lax` (Standard) passt für fast alle Seiten. Bei `Strict` bekommt der Server den Cookie nicht mit, wenn ein Besucher über einen Link von einer anderen Seite kommt – serverseitige Prüfungen wie `Utility::has_consent()` sehen dann beim ersten Aufruf keine Einwilligung. `None` ist nur nötig, wenn die Seite in einem Iframe einer anderen Domain läuft und die Einwilligung dort gelten soll.
+- **Secure:** Der Cookie wird nur über HTTPS gesendet. Bei `SameSite=None` wird `Secure` immer gesetzt, weil Browser den Cookie sonst nicht annehmen.
 
 ## Template-Positivliste (Optional)
 
