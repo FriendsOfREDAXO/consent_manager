@@ -1,5 +1,31 @@
 # REDAXO consent_manager - Changelog
 
+## Version 5.9.5 - unveröffentlicht
+
+Danke an @alexwenz (#520) und an @oioix für die genauen Fehlerberichte und Korrekturen (#521, #522, #523, #525, #526).
+
+### Behoben
+
+- Einwilligungen gehen nicht mehr verloren, wenn die Seite nach dem Speichern neu lädt: Die Anfrage an das Protokoll wird nicht mehr abgebrochen (`keepalive`), vor dem Neuladen wird höchstens 1,5 Sekunden auf die Antwort gewartet (#523, #525). Ohne Neuladen kommt das Event `consent_manager-saved` wie bisher sofort.
+- Strikte Content Security Policy mit Nonce: Die Box der CSS-Frameworks (Bootstrap, UIkit, Bulma, Tailwind) behält ihr Layout und lässt sich wieder schließen. `style`-Attribute des Templates werden per JavaScript gesetzt, der `<style>`-Block bekommt die Nonce der aktuellen Seite statt der aus dem gecachten Script. Das Standard-CSS hat ebenfalls eine Nonce (#521).
+- „Anbieter::“ mit doppeltem Doppelpunkt in den Framework-Boxen (#521).
+- Wird der Cookie-Name geändert, löscht der Server Cookies unter dem bisherigen Namen bei den Besuchern (#522). Das Protokoll nutzt den eingestellten Cookie-Namen; bisher wurde bei einem eigenen Namen nichts protokolliert.
+- oEmbed: Videos aus CKE5 werden nur noch mit gültiger YouTube- oder Vimeo-Adresse eingebunden, auch wenn die Adresse ohne `https://` gespeichert ist (#520). Neu erkannt werden `youtube-nocookie.com`, `youtube.com/v/…` und `player.vimeo.com/video/…`. Der oEmbed-Filter lief bisher doppelt.
+- Die Einwilligungs-Historie (`cookiedb.php`) zeigt nur noch die Einträge des eigenen Besuchers.
+- Debug-Panel und Statistik geben alle Werte maskiert aus. Die Statistik verlangt das Recht `consent_manager[]` (#520).
+- Löschen in den Listen (Domains, Dienste, Gruppen, Texte) prüft den Formular-Token.
+- Box-Texte dürfen weiterhin einfaches HTML enthalten (Links, Hervorhebungen, Listen, Bilder), Scripts, Event-Attribute und `javascript:`-Links werden entfernt.
+- Vorschaubilder werden nur für gültige YouTube- und Vimeo-IDs geladen, Themes nur aus Theme-Dateien.
+- Der Setup-Assistent übernimmt die bereinigte Domain.
+
+### Neu
+
+- Einstellungen → Allgemein: `SameSite` (Lax, Strict, None) und `Secure` für den Consent-Cookie (#526). Bei `None` wird `Secure` immer gesetzt, sonst nehmen Browser den Cookie nicht an. Der Cookie-Name wird beim Speichern geprüft (Buchstaben, Ziffern, `-`, `_`).
+
+### Intern
+
+- Verweise auf die entfernte `consent_manager_polyfills.js` entfernt (#523).
+
 ## Version 5.9.4 - 2026-11-19
 
 ### Behoben
