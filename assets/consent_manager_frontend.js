@@ -450,6 +450,7 @@ function safeJSONParse(input, fallback) {
             url = url + separator + 'rex-api-call=consent_manager&buster=' + new Date().getTime();
             var params = 'domain=' + encodeURIComponent(document.domain) + '&consentid=' + encodeURIComponent(consent_manager_parameters.consentid) + '&buster=' + new Date().getTime();
             
+            // Fix #523 -> WICHTIG: fetch-Request abwarten, bevor Seite neu geladen wird (juristisch wichtiges Logging!)
             fetch(url, {
                 method: 'POST',
                 credentials: 'same-origin',
@@ -461,13 +462,14 @@ function safeJSONParse(input, fallback) {
             }).catch(function(error) {
                 console.error('Addon consent_manager: Fehler beim speichern des Consent!', error);
                 debugLog('Consent logging failed', error);
+            }).finally(function() {
+                // Nach Abschluss des fetch-Requests (egal ob Erfolg oder Fehler): Seite neu laden oder Event senden
+                if (document.querySelectorAll('.consent_manager-show-box-reload').length || consent_manager_parameters.forcereload === 1 || reloadOnConsent) {
+                    location.reload();
+                } else {
+                    document.dispatchEvent(new CustomEvent('consent_manager-saved', { detail: JSON.stringify(consents) }));
+                }
             });
-        }
-
-        if (document.querySelectorAll('.consent_manager-show-box-reload').length || consent_manager_parameters.forcereload === 1 || reloadOnConsent) {
-            location.reload();
-        } else {
-            document.dispatchEvent(new CustomEvent('consent_manager-saved', { detail: JSON.stringify(consents) }));
         }
     }
 
