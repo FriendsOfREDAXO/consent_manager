@@ -1,6 +1,6 @@
 # REDAXO consent_manager - Changelog
 
-## Version 5.10.0 - unveröffentlicht
+## Version 5.10.0 - 2026-12-19
 
 Abgleich mit der DSK-Orientierungshilfe Digitale Dienste, offene Punkte in #530. **Für dieses AddOn wird eine neue Projektleitung gesucht** (siehe README).
 

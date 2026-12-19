@@ -1,6 +1,6 @@
 {
   "name": "@friendsofredaxo/consent-manager",
-  "version": "5.9.5",
+  "version": "5.10.0",
   "private": true,
   "description": "Build tooling for consent_manager addon assets",
   "engines": {
