@@ -192,6 +192,10 @@ class Theme
         if ('' === $theme) {
             $theme = $this->getTheme();
         }
+        // Nur Dateinamen von Themes, keine Pfade
+        if (1 !== preg_match('/^(?:project:)?[A-Za-z0-9_.-]+\.scss$/', $theme) || str_contains($theme, '..')) {
+            return [];
+        }
         if (str_starts_with($theme, 'project:')) {
             // FIXME: Und wenn Project nicht aktiviert ist? siehe self::getCompiledStyle
             $projectAddon = rex_addon::get('project');

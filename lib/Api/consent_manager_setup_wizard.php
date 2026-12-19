@@ -73,14 +73,7 @@ class rex_api_consent_manager_setup_wizard extends rex_api_function
     private function runSetup(string $domain, string $setupType, bool $autoInject, string $includeTemplates, int $privacyPolicy, int $legalNotice, string $cssFrameworkMode = '')
     {
         try {
-            // Parameter auslesen
-            $domain = rex_request::request('domain', 'string', '');
-            $setupType = rex_request::request('setup_type', 'string', 'standard');
-            $autoInject = 1 === rex_request::request('auto_inject', 'int', 0);
-            $includeTemplates = rex_request::request('include_templates', 'string', '');
-            $privacyPolicy = rex_request::request('privacy_policy', 'int', 0);
-            $legalNotice = rex_request::request('legal_notice', 'int', 0);
-            $cssFrameworkMode = rex_request::request('css_framework_mode', 'string', '');
+            // Parameter kommen aus execute(), die Domain dort bereits bereinigt
 
             // Validierung
             if (empty($domain)) {

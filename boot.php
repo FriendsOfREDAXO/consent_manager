@@ -24,6 +24,9 @@ if (rex::isBackend()) {
     rex_perm::register('consent_manager[editorial]');
     rex_perm::register('consent_manager[config]');
 
+    // Geänderten Cookie-Namen merken, damit Cookies unter dem alten Namen bei Besuchern gelöscht werden
+    Utility::trackCookieNameChange();
+
     if (null !== rex::getUser()) {
         // Eingeschränkter Zugriff für Nur-Text-Bearbeiter
         if (!rex::getUser()->isAdmin() && rex::getUser()->hasPerm('consent_manager[texteditonly]') && !rex::getUser()->hasPerm('consent_manager[editor]')) {
@@ -157,7 +160,7 @@ if (rex::isFrontend()) {
             return;
         }
 
-        $cookieName = 'consent_manager';
+        $legacyName = 'consent_manager';
         $sentinel = 'consent_migrated_sent';
 
         // If user already went through migration, skip
@@ -165,8 +168,9 @@ if (rex::isFrontend()) {
             return;
         }
 
-        $raw = rex_request::cookie($cookieName, 'string', '');
-        $mustDelete = false;
+        $activeName = Utility::cookieName();
+        // Cookie-Namen, die in den Einstellungen ersetzt wurden: diese Cookies sind allein dadurch veraltet
+        $renamedNames = Utility::previousCookieNames();
 
         // determine current major version of the add-on (fallback to 4)
         $addonMajor = 4;
@@ -180,16 +184,31 @@ if (rex::isFrontend()) {
             // ignore and fallback to default major
         }
 
-        if ('' !== $raw) {
+        $toDelete = [];
+        foreach (array_unique(array_merge([$legacyName], $renamedNames)) as $cookieName) {
+            if ($cookieName === $activeName) {
+                // Den aktiven Consent-Cookie nicht anfassen (wie bisher, außer er heißt noch consent_manager)
+                if ($cookieName !== $legacyName) {
+                    continue;
+                }
+            }
+            $raw = rex_request::cookie($cookieName, 'string', '');
+            if ('' === $raw) {
+                continue;
+            }
+            if (in_array($cookieName, $renamedNames, true)) {
+                $toDelete[] = $cookieName;
+                continue;
+            }
             $data = json_decode($raw, true);
             // malformed or missing required keys OR cookie major version not equal to current add-on major
             if (!is_array($data) || empty($data['consents']) || !isset($data['version']) || (int) $data['version'] !== $addonMajor) {
-                $mustDelete = true;
+                $toDelete[] = $cookieName;
             }
         }
 
         // delete server-side (works also for HttpOnly cookies)
-        if ($mustDelete) {
+        if ([] !== $toDelete) {
             $host = Utility::normalizeDomain((string) rex_request::server('HTTP_HOST', 'string', ''));
             $secure = rex_request::isHttps();
 
@@ -200,10 +219,12 @@ if (rex::isFrontend()) {
                 $cookieDomains[] = '.' . ltrim($host, '.');
             }
 
-            foreach (array_unique($cookieDomains) as $cookieDomain) {
-                // expire for current host/path (HttpOnly + non-HttpOnly legacy variant)
-                setcookie($cookieName, '', time() - 3600, '/', $cookieDomain, $secure, true);
-                setcookie($cookieName, '', time() - 3600, '/', $cookieDomain, $secure, false);
+            foreach ($toDelete as $cookieName) {
+                foreach (array_unique($cookieDomains) as $cookieDomain) {
+                    // expire for current host/path (HttpOnly + non-HttpOnly legacy variant)
+                    setcookie($cookieName, '', time() - 3600, '/', $cookieDomain, $secure, true);
+                    setcookie($cookieName, '', time() - 3600, '/', $cookieDomain, $secure, false);
+                }
             }
         }
     });
@@ -376,12 +397,6 @@ if (rex::isFrontend()) {
 
 rex_api_function::register('consent_manager', ConsentManager::class);
 rex_api_function::register('consent_manager_stats', ConsentStatsApi::class);
-
-// CKE5 oEmbed Parser automatisch im Frontend registrieren - nur wenn CKE5 verfügbar ist
-if (rex::isFrontend() && rex_addon::exists('cke5') && rex_addon::get('cke5')->isAvailable()) {
-    // Automatisch registrieren für alle Domains
-    OEmbedParser::register();
-}
 
 // CKE5 oEmbed Parser automatisch im Frontend registrieren - nur wenn CKE5 verfügbar ist
 if (rex::isFrontend() && rex_addon::exists('cke5') && rex_addon::get('cke5')->isAvailable()) {

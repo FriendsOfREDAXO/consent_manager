@@ -175,13 +175,13 @@ consent_manager_config_backdrop_disabled = Transparent / Deaktiviert
 consent_manager_config_lifespan_label = Lebensdauer
 consent_manager_config_lifespan_notice = Lebensdauer des Einstellungs-Cookies in Tagen. Standard: 365
 consent_manager_config_cookie_samesite_label = SameSite-Attribut
-consent_manager_config_cookie_samesite_notice = Steuerung des SameSite-Cookie-Attributes für CSRF-Schutz. "Strict" ist am sichersten, kann aber die Benutzererfahrung beeinträchtigen (Cookies werden bei Cross-Site-Navigation nicht gesendet).
+consent_manager_config_cookie_samesite_notice = SameSite-Attribut des Consent-Cookies. Der Cookie wird nur von der eigenen Website gelesen, „Lax“ passt fast immer. Bei „None“ wird der Cookie immer mit Secure gesetzt, sonst nehmen Browser ihn nicht an.
 consent_manager_config_cookie_samesite_lax = Lax (Standard)
-consent_manager_config_cookie_samesite_strict = Strict (höchster Schutz)
-consent_manager_config_cookie_samesite_none = None (nur mit Secure=true möglich)
+consent_manager_config_cookie_samesite_strict = Strict
+consent_manager_config_cookie_samesite_none = None (setzt Secure automatisch)
 consent_manager_config_cookie_secure_label = Secure-Flag
 consent_manager_config_cookie_secure_enable = Cookie nur über HTTPS senden
-consent_manager_config_cookie_secure_notice = Wenn aktiviert, wird das Consent-Cookie nur über verschlüsselte HTTPS-Verbindungen übertragen. Empfohlen für Produktionsumgebungen.
+consent_manager_config_cookie_secure_notice = Der Consent-Cookie wird nur über HTTPS übertragen. Nur aktivieren, wenn die Website ausschließlich über HTTPS erreichbar ist – über HTTP kann der Cookie sonst nicht gesetzt werden und die Box erscheint immer wieder.
 consent_manager_config_token_legend = Consent-Fenster überspringen
 consent_manager_config_token_label = Token
 consent_manager_config_token_notice = Diesen Token als GET-Parameter <code>skip_consent=MEINTOKEN</code> übergeben, um die Einwilligung zu überspringen.
@@ -400,7 +400,8 @@ consent_manager_stats_count = Anzahl
 consent_manager_stats_history = Verlauf (Tage)
 consent_manager_stats_date = Datum
 consent_manager_config_cookie_name_label = Cookie-Name
-consent_manager_config_cookie_name_notice = Name des Cookies, in dem die Einwilligung gespeichert wird. Der System-Dienst "consentmanager" verwendet diesen Wert zur Laufzeit automatisch und überschreibt damit den Wert im Dienst bei „Name“. Standard: consentmanager
+consent_manager_config_cookie_name_notice = Name des Cookies, in dem die Einwilligung gespeichert wird. Der System-Dienst "consentmanager" verwendet diesen Wert zur Laufzeit automatisch und überschreibt damit den Wert im Dienst bei „Name“. Erlaubt sind Buchstaben, Ziffern, - und _. Nach einer Änderung fragt die Box alle Besucher erneut, Cookies unter dem bisherigen Namen werden gelöscht. Standard: consentmanager
+consent_manager_config_cookie_name_invalid = Der Cookie-Name darf nur Buchstaben, Ziffern, - und _ enthalten (höchstens 64 Zeichen).
 consent_manager_domain_theme_title = Theme-Auswahl
 consent_manager_domain_theme_notice = Optional: Eigenes Theme für diese Domain. Wenn leer, wird das globale Theme verwendet.
 consent_manager_domain_theme_preview_title = Live-Vorschau

@@ -2,6 +2,11 @@
 
 namespace FriendsOfRedaxo\ConsentManager;
 
+use DOMComment;
+use DOMDocument;
+use DOMElement;
+use DOMNode;
+use DOMProcessingInstruction;
 use rex_addon;
 use rex_article;
 use rex_clang;
@@ -121,7 +126,7 @@ class Frontend
 
         $this->cookiegroups = $cookiegroups;
         if (isset($this->cache['texts'][$clang]) && is_array($this->cache['texts'][$clang])) {
-            $this->texts = $this->cache['texts'][$clang];
+            $this->texts = self::cleanTexts($this->cache['texts'][$clang]);
         }
         foreach ($this->cookiegroups as $cookiegroup) {
             foreach ((array) ($cookiegroup['cookie_uids'] ?? []) as $uid) {
@@ -237,8 +242,108 @@ class Frontend
             $this->scriptsUnselect = array_filter($this->scriptsUnselect, strlen(...)); // @phpstan-ignore-line
         }
         if (isset($this->cache['texts'][$clang])) {
-            $this->texts = $this->cache['texts'][$clang];
+            $this->texts = self::cleanTexts((array) $this->cache['texts'][$clang]);
         }
+    }
+
+    /**
+     * Texte der Box dürfen einfaches HTML enthalten (Links, Hervorhebungen, Listen …).
+     * Scripts, Event-Handler, javascript:-Links und die Steuer-Attribute der Box
+     * (data-uid/data-script/data-cookie-uids, mit denen das Frontend-JS Dienst-Scripts lädt) werden entfernt.
+     *
+     * @param array<mixed> $texts
+     * @return array<mixed>
+     */
+    private static function cleanTexts(array $texts): array
+    {
+        foreach ($texts as $key => $text) {
+            if (is_string($text) && str_contains($text, '<')) {
+                $texts[$key] = self::cleanHtml($text);
+            }
+        }
+        return $texts;
+    }
+
+    /**
+     * HTML eines Box-Textes auf erlaubte Elemente und Attribute beschränken.
+     *
+     * @api
+     */
+    public static function cleanHtml(string $html): string
+    {
+        static $cache = [];
+        if (isset($cache[$html])) {
+            return $cache[$html];
+        }
+        if (!class_exists(DOMDocument::class)) {
+            return $cache[$html] = rex_escape(strip_tags($html));
+        }
+
+        $allowedTags = ['a', 'abbr', 'b', 'br', 'code', 'div', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'img', 'li', 'ol', 'p', 'small', 'span', 'strong', 'sub', 'sup', 'u', 'ul'];
+        $dropWithContent = ['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript', 'svg', 'math', 'form', 'input', 'button', 'textarea', 'select', 'link', 'meta', 'base'];
+        $allowedAttributes = ['href', 'title', 'target', 'rel', 'class', 'id', 'style', 'lang', 'src', 'alt', 'width', 'height', 'loading'];
+
+        $doc = new DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $doc->loadHTML('<?xml encoding="UTF-8"><div id="cm-text-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        $root = $doc->getElementById('cm-text-root');
+        if (null === $root) {
+            return $cache[$html] = rex_escape(strip_tags($html));
+        }
+
+        $clean = static function (DOMNode $node) use (&$clean, $allowedTags, $dropWithContent, $allowedAttributes): void {
+            foreach (iterator_to_array($node->childNodes) as $child) {
+                if ($child instanceof DOMComment || $child instanceof DOMProcessingInstruction) {
+                    $node->removeChild($child);
+                    continue;
+                }
+                if (!$child instanceof DOMElement) {
+                    continue;
+                }
+                $tag = strtolower($child->tagName);
+                if (in_array($tag, $dropWithContent, true)) {
+                    $node->removeChild($child);
+                    continue;
+                }
+                $clean($child);
+                if (!in_array($tag, $allowedTags, true)) {
+                    // Element entfernen, Inhalt behalten
+                    while (null !== $child->firstChild) {
+                        $node->insertBefore($child->firstChild, $child);
+                    }
+                    $node->removeChild($child);
+                    continue;
+                }
+                foreach (iterator_to_array($child->attributes) as $attribute) {
+                    $name = strtolower($attribute->name);
+                    $keep = in_array($name, $allowedAttributes, true) || str_starts_with($name, 'aria-');
+                    if ($keep && in_array($name, ['href', 'src'], true)) {
+                        $value = trim(preg_replace('/[\x00-\x20]+/', '', $attribute->value) ?? '');
+                        // Nur http(s), mailto, tel, relative Adressen und Sprungmarken
+                        $keep = 1 !== preg_match('#^[a-z][a-z0-9+.-]*:#i', $value) || 1 === preg_match('#^(?:https?|mailto|tel):#i', $value);
+                        if ('src' === $name && 1 === preg_match('#^(?:mailto|tel):#i', $value)) {
+                            $keep = false;
+                        }
+                    }
+                    if ($keep && 'style' === $name && 1 === preg_match('/expression\s*\(|url\s*\(\s*[\'"]?\s*javascript:|@import/i', $attribute->value)) {
+                        $keep = false;
+                    }
+                    if (!$keep) {
+                        $child->removeAttribute($attribute->name);
+                    }
+                }
+            }
+        };
+        $clean($root);
+
+        $out = '';
+        foreach ($root->childNodes as $child) {
+            $out .= $doc->saveHTML($child);
+        }
+        return $cache[$html] = $out;
     }
 
     /**
@@ -299,9 +404,10 @@ class Frontend
             'fe_controller' => rex_url::frontend(),
             'forcereload' => rex_request::get('r', 'int', 0),
             'hidebodyscrollbar' => 'true' === rex_request::get('h', 'string', 'false'),
-            'cookieSameSite' => $addon->getConfig('cookie_samesite', 'Lax'),
-            'cookieSecure' => (bool) $addon->getConfig('cookie_secure', false),
-            'cookieName' => $addon->getConfig('cookie_name', 'consentmanager'),
+            'cookieSameSite' => Utility::cookieAttributes()['sameSite'],
+            'cookieSecure' => Utility::cookieAttributes()['secure'],
+            'cookieName' => Utility::cookieName(),
+            'cookieNamesPrevious' => Utility::previousCookieNames(),
             'service_scope_hash' => $serviceScopeHash,
             'reconsent_on_scope_change' => (bool) $addon->getConfig('reconsent_on_scope_change', true),
         ];
@@ -320,7 +426,6 @@ class Frontend
         $content = 'var cmCookieExpires = ' . $lifespan . ';' . PHP_EOL . PHP_EOL;
         $filenames = [];
         $filenames[] = 'js.cookie.min.js';
-        $filenames[] = 'consent_manager_polyfills.js';
         if (file_exists($addon->getAssetsPath('consent_manager_frontend.min.js'))) {
             $filenames[] = 'consent_manager_frontend.min.js';
         } else {
@@ -526,9 +631,10 @@ class Frontend
             'forcereload' => 0,
             'hidebodyscrollbar' => false,
             'cspNonce' => rex_response::getNonce(),
-            'cookieSameSite' => $addon->getConfig('cookie_samesite', 'Lax'),
-            'cookieSecure' => (bool) $addon->getConfig('cookie_secure', false),
-            'cookieName' => $addon->getConfig('cookie_name', 'consentmanager'),
+            'cookieSameSite' => Utility::cookieAttributes()['sameSite'],
+            'cookieSecure' => Utility::cookieAttributes()['secure'],
+            'cookieName' => Utility::cookieName(),
+            'cookieNamesPrevious' => Utility::previousCookieNames(),
             'service_scope_hash' => self::getServiceScopeHashForCurrentContext(),
             'reconsent_on_scope_change' => (bool) $addon->getConfig('reconsent_on_scope_change', true),
         ];
@@ -548,7 +654,6 @@ class Frontend
         // JavaScript files
         $filenames = [];
         $filenames[] = 'js.cookie.min.js';
-        $filenames[] = 'consent_manager_polyfills.js';
         if (file_exists($addon->getAssetsPath('consent_manager_frontend.min.js'))) {
             $filenames[] = 'consent_manager_frontend.min.js';
         } else {

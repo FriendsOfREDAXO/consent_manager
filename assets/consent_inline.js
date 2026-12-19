@@ -380,6 +380,8 @@ if (typeof window.consentManagerInline !== 'undefined') {
                 
                 fetch(window.location.href, {
                     method: 'POST',
+                    credentials: 'same-origin',
+                    keepalive: true,
                     body: formData
                 }).catch(function(error) {
                     console.warn('Consent logging failed:', error);

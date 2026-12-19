@@ -114,7 +114,7 @@ $backdropStyle = $backdropEnabled ? 'background: rgba(0,0,0,0.6);' : 'background
                                                     <div id="content-<?= $accId ?>" class="accordion-collapse collapse" data-bs-parent="#accordion-<?= $groupUid ?>">
                                                         <div class="accordion-body small pt-1 pb-3">
                                                             <div class="mb-2 mt-2">
-                                                                <strong><?= $consent_manager->texts['provider'] ?? 'Anbieter' ?>:</strong> <?= rex_escape($cookie['provider'] ?? '') ?>
+                                                                <strong><?= rtrim(trim((string) ($consent_manager->texts['provider'] ?? 'Anbieter')), ':') ?>:</strong> <?= rex_escape($cookie['provider'] ?? '') ?>
                                                             </div>
                                                             <div class="mb-2"><?= $cookie['description'] ?? '' ?></div>
                                                             

@@ -23,7 +23,7 @@ class ConsentStatsApi extends rex_api_function
             exit;
         }
 
-        $days = rex_request('days', 'int', 30);
+        $days = max(1, min(366, rex_request('days', 'int', 30)));
         $stats = ConsentStats::getStats($days);
 
         rex_response::sendJson($stats);

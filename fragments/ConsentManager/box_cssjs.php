@@ -164,7 +164,7 @@ $frameworkMode = $addon->getConfig('css_framework_mode', '');
 if ('' === $frameworkMode && false === $addon->getConfig('outputowncss', false)) {
     $_csscontent = Frontend::getFrontendCss();
     if ('' !== $_csscontent) {
-        $consentparams['outputcss'] .= '    <style>' . trim($_csscontent) . '</style>' . PHP_EOL;
+        $consentparams['outputcss'] .= '    <style nonce="' . rex_response::getNonce() . '">' . trim($_csscontent) . '</style>' . PHP_EOL;
     }
 }
 
@@ -188,9 +188,10 @@ $_params['t'] = $mtime . rex_clang::getCurrentId();
 
 // JavaScript-Konfiguration für Frontend
 $jsConfig = [
-    'cookieSameSite' => 'Lax',
-    'cookieSecure' => rex_request::isHttps(),
-    'cookieName' => $addon->getConfig('cookie_name', 'consentmanager'),
+    'cookieSameSite' => Utility::cookieAttributes()['sameSite'],
+    'cookieSecure' => Utility::cookieAttributes()['secure'],
+    'cookieName' => Utility::cookieName(),
+    'cookieNamesPrevious' => Utility::previousCookieNames(),
     'cookieLifetime' => (int) $addon->getConfig('lifespan', 14), // Tage
     'domain' => rex_request::server('HTTP_HOST', 'string', ''),
     'version' => $consent_manager->version,
@@ -200,7 +201,7 @@ $jsConfig = [
     'cspNonce' => rex_response::getNonce(),
 ];
 
-$consentparams['outputjs'] .= '    <script nonce="' . rex_response::getNonce() . '">var consent_manager_parameters = ' . json_encode($jsConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';</script>' . PHP_EOL;
+$consentparams['outputjs'] .= '    <script nonce="' . rex_response::getNonce() . '">var consent_manager_parameters = ' . json_encode($jsConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';</script>' . PHP_EOL;
 $consentparams['outputjs'] .= '    <script nonce="' . rex_response::getNonce() . '" src="' . rex_url::frontendController($_params) . '" id="consent_manager_script" defer></script>' . PHP_EOL;
 
 // Ausgabe Google Consent Mode v2 (vor allem anderen)

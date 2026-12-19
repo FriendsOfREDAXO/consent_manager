@@ -99,6 +99,10 @@ if ('add' === $func && $clang_id !== $startClangId) {
 if (1 === rex_request::request('uid_primary_only', 'int', 0)) {
     $msg .= rex_view::warning(rex_i18n::msg('consent_manager_uid_primary_only_notice'));
 }
+if ('delete' === $func && !$csrf->isValid()) {
+    $msg = rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+    $func = '';
+}
 if ('delete' === $func) {
     $msg = CLang::deleteDataset($table, $pid);
 } elseif ('copy' === $func) {

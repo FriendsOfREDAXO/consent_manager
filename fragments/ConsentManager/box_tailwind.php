@@ -118,7 +118,7 @@ $buttonRoundedClass = $roundedEnabled ? 'rounded-lg' : 'rounded-none';
                                                         <div class="text-xs text-slate-600 mb-3 leading-relaxed"><?= $def['description'] ?? '' ?></div>
                                                         <div class="flex flex-wrap gap-x-6 gap-y-2 text-[10px] text-slate-400 uppercase tracking-tight font-medium">
                                                             <div><span class="text-slate-300"><?= $consent_manager->texts['lifetime'] ?? 'Laufzeit' ?>:</span> <span class="text-slate-500"><?= rex_escape($def['cookie_lifetime'] ?? '') ?></span></div>
-                                                            <div><span class="text-slate-300"><?= $consent_manager->texts['provider'] ?? 'Anbieter' ?>:</span> <span class="text-slate-500"><?= rex_escape($cookie['provider'] ?? '') ?></span></div>
+                                                            <div><span class="text-slate-300"><?= rtrim(trim((string) ($consent_manager->texts['provider'] ?? 'Anbieter')), ':') ?>:</span> <span class="text-slate-500"><?= rex_escape($cookie['provider'] ?? '') ?></span></div>
                                                         </div>
                                                     </div>
                                                     <?php

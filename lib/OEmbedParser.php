@@ -166,6 +166,14 @@ class OEmbedParser
         // CKE5 speichert den Attributwert HTML-kodiert (z. B. &amp; in der Query)
         $videoUrl = html_entity_decode(trim($videoUrl), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
+        // CKE5 nimmt Adressen auch ohne Schema an und speichert sie so (www.youtube.com/watch?v=…,
+        // youtu.be/…). Die bekommen https, ein anderes Schema (javascript:, data: …) wird abgelehnt.
+        if (str_starts_with($videoUrl, '//')) {
+            $videoUrl = 'https:' . $videoUrl;
+        } elseif (!(bool) preg_match('#^[a-z][a-z0-9+.-]*:#i', $videoUrl)) {
+            $videoUrl = 'https://' . $videoUrl;
+        }
+
         $parts = parse_url($videoUrl);
         if (!is_array($parts) || !isset($parts['host'])
             || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)) {
@@ -174,13 +182,13 @@ class OEmbedParser
         $host = strtolower($parts['host']);
         $path = $parts['path'] ?? '';
 
-        // YouTube: youtube.com/watch?v=ID, youtube.com/embed/ID, youtu.be/ID
+        // YouTube: youtube.com/watch?v=ID, youtube.com/embed/ID, youtube.com/v/ID, youtu.be/ID
         $youtubeId = null;
-        if (in_array($host, ['youtube.com', 'www.youtube.com', 'm.youtube.com'], true)) {
+        if (in_array($host, ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'], true)) {
             if ('/watch' === $path) {
                 parse_str($parts['query'] ?? '', $query);
                 $youtubeId = is_string($query['v'] ?? null) ? $query['v'] : null;
-            } elseif ((bool) preg_match('#^/embed/([^/]+)$#', $path, $matches)) {
+            } elseif ((bool) preg_match('#^/(?:embed|v)/([^/]+)$#', $path, $matches)) {
                 $youtubeId = $matches[1];
             }
         } elseif ('youtu.be' === $host && (bool) preg_match('#^/([^/]+)$#', $path, $matches)) {
@@ -198,9 +206,9 @@ class OEmbedParser
             ];
         }
 
-        // Vimeo: vimeo.com/ID
-        if (in_array($host, ['vimeo.com', 'www.vimeo.com'], true)
-            && (bool) preg_match('#^/(\d+)(?:/|$)#', $path, $matches)) {
+        // Vimeo: vimeo.com/ID, player.vimeo.com/video/ID
+        if ((in_array($host, ['vimeo.com', 'www.vimeo.com'], true) && (bool) preg_match('#^/(\d+)(?:/|$)#', $path, $matches))
+            || ('player.vimeo.com' === $host && (bool) preg_match('#^/video/(\d+)(?:/|$)#', $path, $matches))) {
             return [
                 'service' => 'vimeo',
                 'platform' => 'vimeo',
