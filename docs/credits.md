@@ -7,6 +7,7 @@ Diese Liste basiert auf der Git-History (`git shortlog -sne --all`, Stand: 2026-
 ## Mitwirkende (alphabetisch)
 
 - 36pixel
+- alexwenz
 - aeberhard
 - Alexander Walther
 - alxndr-w
