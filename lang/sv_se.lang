@@ -188,6 +188,14 @@ consent_manager_config_backdrop_enabled = Mörk bakgrund (standard)
 consent_manager_config_backdrop_disabled = Transparent / Inaktiverad
 consent_manager_config_lifespan_label = Livstid
 consent_manager_config_lifespan_notice = Livstid för inställningscookien i dagar. Standard: 365
+consent_manager_config_cookie_samesite_label = SameSite-attribut
+consent_manager_config_cookie_samesite_notice = Styr SameSite-cookieattributet för CSRF-skydd. "Strict" är säkrast men kan påverka användarupplevelsen (cookies skickas inte vid cross-site-navigering).
+consent_manager_config_cookie_samesite_lax = Lax (standard)
+consent_manager_config_cookie_samesite_strict = Strict (högsta skydd)
+consent_manager_config_cookie_samesite_none = None (endast möjligt med Secure=true)
+consent_manager_config_cookie_secure_label = Secure-flagga
+consent_manager_config_cookie_secure_enable = Skicka cookie endast via HTTPS
+consent_manager_config_cookie_secure_notice = När aktiverat kommer consent-cookien endast att sändas över krypterade HTTPS-anslutningar. Rekommenderas för produktionsmiljöer.
 consent_manager_config_token_legend = Hoppa över samtyckesruta
 consent_manager_config_token_label = Token
 consent_manager_config_token_notice = Skicka denna token som GET-parameter <code>skip_consent=MITTTOKEN</code> för att hoppa över samtycke.

@@ -213,6 +213,14 @@ consent_manager_config_backdrop_enabled = Darken background (Default)
 consent_manager_config_backdrop_disabled = Transparent / Disabled
 consent_manager_config_lifespan_label = Lifetime
 consent_manager_config_lifespan_notice = Lifetime of the settings cookie in days. Default: 365
+consent_manager_config_cookie_samesite_label = SameSite attribute
+consent_manager_config_cookie_samesite_notice = Controls the SameSite cookie attribute for CSRF protection. "Strict" is most secure but may impact user experience (cookies not sent on cross-site navigation).
+consent_manager_config_cookie_samesite_lax = Lax (default)
+consent_manager_config_cookie_samesite_strict = Strict (highest protection)
+consent_manager_config_cookie_samesite_none = None (only possible with Secure=true)
+consent_manager_config_cookie_secure_label = Secure flag
+consent_manager_config_cookie_secure_enable = Send cookie only via HTTPS
+consent_manager_config_cookie_secure_notice = When enabled, the consent cookie will only be transmitted over encrypted HTTPS connections. Recommended for production environments.
 consent_manager_config_token_legend = Skip consent window
 consent_manager_config_token_label = Token
 consent_manager_config_token_notice = Pass this token as GET parameter <code>skip_consent=MYTOKEN</code> to skip consent.
